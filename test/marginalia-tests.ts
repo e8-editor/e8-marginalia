@@ -188,3 +188,19 @@ ertDeftest("marginalia-vertico-cuts-rows-at-the-window-edge-rather-than-continui
   const long = atPrompt(`M-x ${Array<string>(78).fill("x").join(" ")}`, truncated);
   shouldEqual(long.truncate, false);
 });
+
+ertDeftest("marginalia-annotates-files-after-a-double-slash", () => {
+  modesOn();
+  // A name typed after // starts over there, as substitute-in-file-name
+  // has it, which marginalia--annotate-local-file calls first: the files
+  // listed are the second directory's, and are annotated.
+  const dir = "/tmp/e8-marginalia/two/";
+  e8.makeDirectory("/tmp/e8-marginalia/one/", { parents: true });
+  e8.makeDirectory(dir, { parents: true });
+  e8.writeTextFile(`${dir}second.txt`, "hello", { mode: 0o644 });
+  e8.setFileModes(`${dir}second.txt`, 0o644);
+  e8.killNew(`/tmp/e8-marginalia/one/${dir}`);
+  const after = atPrompt("C-x C-f C-y", candidates);
+  const row = after.split("\n").find((line) => line.startsWith("second.txt")) ?? "";
+  should(row.includes("-rw-r--r--"), after);
+});

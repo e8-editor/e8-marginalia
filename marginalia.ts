@@ -358,7 +358,9 @@ function fullCandidate(cand: string): string {
 export function annotateFile(cand: string): Text | undefined {
   const remote = /^\/([^/|:]+):/.exec(cand);
   if (remote) return fields({ text: remote[1], format: "*%s*", face: "marginalia-documentation" });
-  const attrs = e8.fileAttributes(e8.expandFileName(fullCandidate(cand)));
+  // Through substitute-in-file-name, as marginalia--annotate-local-file
+  // has it, so a name typed after // or /~/ starts over there.
+  const attrs = e8.fileAttributes(e8.expandFileName(e8.substituteInFileName(fullCandidate(cand))));
   if (!attrs) return undefined;
   // The user's own ids, as user-uid and group-gid give them: those of their home.
   const home = e8.fileAttributes(e8.expandFileName("~"));
