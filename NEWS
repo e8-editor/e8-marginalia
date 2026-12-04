@@ -4,6 +4,17 @@ This is the news of e8-marginalia, the E8 port of marginalia.  'C-h P'
 shows it under the package's description.
 
 
+* Changes in marginalia 0.1.1
+
+This release fixes one bug.  It needs E8 0.3.1 or newer.
+
+** Files typed after '//' or '/~/' are annotated on E8 after 0.5.29.
+There 'expand-file-name' runs '//' together, as Emacs's does, and a file
+name typed after '//' or '/~/' got no annotation.  The candidate goes
+through 'substitute-in-file-name' first, as marginalia.el has it, and a
+'$' in a file's name is taken as itself.
+
+
 * Changes in marginalia 0.1.0
 
 This is the first release, a port of marginalia 2.3.  It needs E8
