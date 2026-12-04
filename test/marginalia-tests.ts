@@ -203,4 +203,23 @@ ertDeftest("marginalia-annotates-files-after-a-double-slash", () => {
   const after = atPrompt("C-x C-f C-y", candidates);
   const row = after.split("\n").find((line) => line.startsWith("second.txt")) ?? "";
   should(row.includes("-rw-r--r--"), after);
+  // And after /~/, which starts over at the home directory: its files
+  // and directories are annotated with their modes.
+  e8.killNew("/tmp/e8-marginalia/one/~/");
+  const atHome = atPrompt("C-x C-f C-y", candidates);
+  should(/\s[-dl][-r][-w][-xsS][-r][-w][-xsS]/.test(atHome), atHome);
+});
+
+ertDeftest("marginalia-annotates-files-whose-names-hold-a-dollar", () => {
+  // A $ in a file's name is the name's own, and a variable that is not
+  // set is no error: Java's Outer$Inner.class is annotated.
+  const dir = "/tmp/e8-marginalia/dollar/";
+  e8.makeDirectory(dir, { parents: true });
+  e8.writeTextFile(`${dir}Outer$NOT_SET_HERE.class`, "hello", { mode: 0o644 });
+  e8.setFileModes(`${dir}Outer$NOT_SET_HERE.class`, 0o644);
+  e8.killNew(dir);
+  // Without the prompt's directory before it, so that no // is in the way.
+  const after = atPrompt("C-x C-f C-a C-k C-y M-y", candidates);
+  const row = after.split("\n").find((line) => line.startsWith("Outer$NOT_SET_HERE.class")) ?? "";
+  should(row.includes("-rw-r--r--"), after);
 });
